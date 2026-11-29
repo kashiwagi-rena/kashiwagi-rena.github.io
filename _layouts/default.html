@@ -11,8 +11,15 @@
   {% comment %}記事で description を書かなかったときは、本文の最初の段落を説明文にする{% endcomment %}
   {% if description %}{% assign pageDescription = description %}{% elsif layout == 'post.html' %}{% assign pageDescription = content | excerpt | strip_newlines | truncate: 120 %}{% endif %}
   {% if pageDescription == blank %}{% assign pageDescription = site.description %}{% endif %}
-  {% comment %}記事ごとに画像を変えたいときは、front matter に image: /assets/images/xxx.png を書く{% endcomment %}
-  {% assign ogImage = image | default: '/assets/ogp.png' %}
+  {% comment %}
+    OGP 画像の優先順位：front matter の image → 記事本文の一番上の画像 → サイト共通の画像
+    記事ごとに画像を指定したいときは、front matter に image: /assets/images/xxx.png を書く
+  {% endcomment %}
+  {% assign ogImage = '' %}
+  {% if image %}{% assign ogImage = image %}{% elsif layout == 'post.html' %}{% assign ogImage = content | firstImage %}{% endif %}
+  {% assign isDefaultImage = false %}
+  {% if ogImage == blank %}{% assign ogImage = '/assets/ogp.png' %}{% assign isDefaultImage = true %}{% endif %}
+  {% unless ogImage contains '://' %}{% assign ogImage = site.url | append: ogImage %}{% endunless %}
   <title>{{ pageTitle }}</title>
   <meta name="description" content="{{ pageDescription }}">
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
@@ -22,8 +29,8 @@
   <meta property="og:site_name" content="{{ site.title }}">
   <meta property="og:type" content="{% if layout == 'post.html' %}article{% else %}website{% endif %}">
   <meta property="og:locale" content="ja_JP">
-  <meta property="og:image" content="{{ site.url }}{{ ogImage }}">
-  {% if image == blank %}
+  <meta property="og:image" content="{{ ogImage }}">
+  {% if isDefaultImage %}
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   {% endif %}
