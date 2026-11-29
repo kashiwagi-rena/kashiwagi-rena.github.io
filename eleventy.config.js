@@ -61,6 +61,20 @@ export default function (eleventyConfig) {
     return `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
   });
 
+  // 記事本文の一番上の画像を OGP 画像にする（なければ空文字）
+  // リンクカードの画像は他サイトのものなので使わない
+  eleventyConfig.addFilter("firstImage", (html = "") => {
+    const start = html.indexOf('class="prose"');
+    const body = start === -1 ? html : html.slice(start);
+    for (const [tag] of body.matchAll(/<img\b[^>]*>/g)) {
+      if (tag.includes("linkcard__image")) continue;
+      const src = tag.match(/\ssrc="([^"]+)"/)?.[1] ?? "";
+      if (src.startsWith("/") && !src.startsWith("//")) return site.url + src;
+      if (src.startsWith("https://")) return src;
+    }
+    return "";
+  });
+
   eleventyConfig.addFilter("excerpt", (html = "") => {
     const firstParagraph = html.match(/<p>([\s\S]*?)<\/p>/);
     return firstParagraph
