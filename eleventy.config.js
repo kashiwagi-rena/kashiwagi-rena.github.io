@@ -63,7 +63,9 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addFilter("excerpt", (html = "") => {
     const firstParagraph = html.match(/<p>([\s\S]*?)<\/p>/);
-    return firstParagraph ? firstParagraph[1].replace(/<[^>]+>/g, "").trim() : "";
+    return firstParagraph
+      ? firstParagraph[1].replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "").trim()
+      : "";
   });
 
   // KPT は箇条書きで書くことが多いので、段落に限らず見出し以外の本文の先頭を抜粋にする

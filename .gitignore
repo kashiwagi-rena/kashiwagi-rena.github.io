@@ -17,6 +17,8 @@ private/
 *.heic
 # ブログ用の画像だけは公開する
 !assets/images/**
+# SNSでシェアしたときのOGP画像も公開する
+!assets/ogp.png
 
 # ビルド結果（CI で毎回作り直すので不要）
 _site/
